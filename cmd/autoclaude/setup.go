@@ -55,10 +55,11 @@ func newSetup(path string, cfg *config.Config, warnings []string) (*setup, error
 		Description: "Gateway between Claude Code and model providers.",
 		Arguments:   []string{"run", "--config", path},
 		Option: service.KeyValue{
-			"UserService":  true,
-			"RunAtLoad":    true,
-			"LogOutput":    true,
-			"LogDirectory": s.dir,
+			"UserService":   true,
+			"RunAtLoad":     true,
+			"LogOutput":     true,
+			"LogDirectory":  s.dir,
+			"SystemdScript": systemdUnit,
 		},
 	})
 	return s, err
