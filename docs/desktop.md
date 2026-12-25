@@ -55,9 +55,9 @@ On Linux the certificate is added with `certutil`, which few distributions
 install by default; `autoclaude install` names the package to install when
 it is missing (`libnss3-tools` on Debian and Ubuntu).
 
-Verified on macOS. The Windows and Linux paths follow Anthropic's
-documentation and have not been run yet: feel free to test them and open a
-pull request.
+Verified on macOS and on Linux (Ubuntu). The Windows path follows Anthropic's
+documentation and has not been run yet: feel free to test it and open a pull
+request.
 
 ### If the setting cannot be installed
 

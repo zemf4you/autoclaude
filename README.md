@@ -248,9 +248,9 @@ the keys in it.
 - Desktop's menu and the list of models belong to Anthropic's servers. If
   their format changes, your models leave the menu until AutoClaude catches
   up; Claude keeps working.
-- Tested on macOS. The Windows and Linux paths follow Anthropic's
-  documentation and have not been run yet: feel free to test them and open
-  a pull request.
+- Tested on macOS and on Linux (Ubuntu). The Windows path follows Anthropic's
+  documentation and has not been run yet: feel free to test it and open a
+  pull request.
 
 ## Anthropic's terms
 
