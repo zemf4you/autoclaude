@@ -51,6 +51,10 @@ account. So `autoclaude install` does two more things:
 | Windows | your user's root store | `HKCU\SOFTWARE\Policies\Claude` |
 | Linux | your user's NSS database | `/etc/claude-desktop/managed-settings.json`, written with `sudo` |
 
+On Linux the certificate is added with `certutil`, which few distributions
+install by default; `autoclaude install` names the package to install when
+it is missing (`libnss3-tools` on Debian and Ubuntu).
+
 Verified on macOS. The Windows and Linux paths follow Anthropic's
 documentation and have not been run yet: feel free to test them and open a
 pull request.

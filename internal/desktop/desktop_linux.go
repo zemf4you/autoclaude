@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 )
 
@@ -13,10 +14,14 @@ import (
 // file is system-wide, so writing it takes sudo.
 const managedSettings = "/etc/claude-desktop/managed-settings.json"
 
-// nssDatabase is the per-user certificate store that Chromium reads.
-func nssDatabase() string {
+// nssDirectory holds the per-user certificate store that Chromium reads.
+func nssDirectory() string {
 	home, _ := os.UserHomeDir()
-	return "sql:" + filepath.Join(home, ".pki", "nssdb")
+	return filepath.Join(home, ".pki", "nssdb")
+}
+
+func nssDatabase() string {
+	return "sql:" + nssDirectory()
 }
 
 func trusted(ca authority) bool {
@@ -24,7 +29,43 @@ func trusted(ca authority) bool {
 }
 
 func trust(ca authority) error {
+	if _, err := exec.LookPath("certutil"); err != nil {
+		return errors.New("the `certutil` command is missing: " + certutilAdvice())
+	}
+	if err := createDatabase(); err != nil {
+		return err
+	}
 	return run("certutil", "-d", nssDatabase(), "-A", "-t", "C,,", "-n", ca.name, "-i", ca.path)
+}
+
+// certutilPackages names the package with certutil for each package manager;
+// few distributions install it by default.
+var certutilPackages = []struct{ manager, install string }{
+	{"apt-get", "sudo apt install libnss3-tools"},
+	{"dnf", "sudo dnf install nss-tools"},
+	{"pacman", "sudo pacman -S nss"},
+	{"zypper", "sudo zypper install mozilla-nss-tools"},
+}
+
+func certutilAdvice() string {
+	for _, p := range certutilPackages {
+		if _, err := exec.LookPath(p.manager); err == nil {
+			return "install it with `" + p.install + "`"
+		}
+	}
+	return "install the NSS tools of your distribution"
+}
+
+// createDatabase creates the certificate store where no Chromium browser has
+// done so yet; certutil does not add to a store that is not there.
+func createDatabase() error {
+	if _, err := os.Stat(filepath.Join(nssDirectory(), "cert9.db")); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if err := os.MkdirAll(nssDirectory(), 0o700); err != nil {
+		return err
+	}
+	return run("certutil", "-d", nssDatabase(), "-N", "--empty-password")
 }
 
 func untrust(ca authority) error {
